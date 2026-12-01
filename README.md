@@ -1,6 +1,6 @@
 # Intentional YouTube
 
-A Firefox WebExtension inspired by the uploaded YouTube Banner extension.
+A Firefox Web Extension that  Encourages more Intentional Youtube use Through timed Focus Interruptions.
 
 ## Behavior
 - Shows a full-screen focus interruption on YouTube.
