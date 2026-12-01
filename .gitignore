@@ -1,0 +1,19 @@
+# Generated web-ext packages
+web-ext-artifacts/
+
+# Local backups
+*.backup.*
+*.bak
+
+# Dependencies
+node_modules/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/

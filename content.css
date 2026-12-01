@@ -1,0 +1,129 @@
+#intentional-youtube-blocker {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow-y: auto !important;
+  padding: 36px 20px !important;
+  box-sizing: border-box !important;
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(48, 110, 82, .22), transparent 45%),
+    #101512 !important;
+  color: #f4f5f0 !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+#intentional-youtube-blocker * { box-sizing: border-box !important; }
+#intentional-youtube-blocker .iy-panel {
+  width: min(760px, 100%) !important;
+  margin: auto !important;
+  padding: clamp(24px, 5vw, 48px) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 24px !important;
+  background: rgba(24, 31, 27, .96) !important;
+  box-shadow: 0 24px 90px rgba(0,0,0,.45) !important;
+  color: #f4f5f0 !important;
+}
+#intentional-youtube-blocker .iy-eyebrow {
+  margin-bottom: 16px !important;
+  color: #9bd5ad !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: .18em !important;
+}
+#intentional-youtube-blocker h1 {
+  margin: 0 0 14px !important;
+  color: #fff !important;
+  font-size: clamp(30px, 5vw, 46px) !important;
+  line-height: 1.08 !important;
+  font-weight: 800 !important;
+}
+#intentional-youtube-blocker .iy-intro {
+  margin: 0 0 20px !important;
+  color: #c4cec7 !important;
+  font-size: 16px !important;
+  line-height: 1.65 !important;
+}
+#intentional-youtube-blocker blockquote {
+  margin: 20px 0 28px !important;
+  padding: 15px 20px !important;
+  border-left: 3px solid #8cc99f !important;
+  background: rgba(140,201,159,.08) !important;
+  color: #e4eee6 !important;
+  font-size: 17px !important;
+  font-style: italic !important;
+}
+#intentional-youtube-blocker h2 {
+  margin: 0 0 14px !important;
+  color: #fff !important;
+  font-size: 18px !important;
+}
+#intentional-youtube-blocker .iy-ideas {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+#intentional-youtube-blocker .iy-idea {
+  display: flex !important;
+  gap: 12px !important;
+  padding: 13px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 12px !important;
+  background: rgba(255,255,255,.035) !important;
+}
+#intentional-youtube-blocker .iy-number {
+  color: #91cda2 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+#intentional-youtube-blocker .iy-idea strong {
+  display: block !important;
+  margin-bottom: 4px !important;
+  color: #f4f5f0 !important;
+  font-size: 14px !important;
+}
+#intentional-youtube-blocker .iy-idea p {
+  margin: 0 !important;
+  color: #aebbb2 !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+#intentional-youtube-blocker .iy-note {
+  margin: 22px 0 16px !important;
+  color: #c4cec7 !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+#intentional-youtube-blocker .iy-actions { margin-top: 18px !important; }
+#intentional-youtube-blocker .iy-button {
+  min-height: 48px !important;
+  padding: 12px 22px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #83c796 !important;
+  color: #102016 !important;
+  font: inherit !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+}
+#intentional-youtube-blocker .iy-button:hover { background: #a0dfb1 !important; }
+#intentional-youtube-blocker .iy-button:disabled { opacity: .6 !important; cursor: wait !important; }
+#intentional-youtube-blocker .iy-footnote {
+  margin: 12px 0 0 !important;
+  color: #8f9d93 !important;
+  font-size: 12px !important;
+}
+#intentional-youtube-blocker .iy-timer {
+  margin: 24px 0 !important;
+  color: #a4e0b4 !important;
+  font-size: clamp(64px, 12vw, 100px) !important;
+  line-height: 1 !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+@media (max-width: 560px) {
+  #intentional-youtube-blocker .iy-ideas { grid-template-columns: 1fr !important; }
+  #intentional-youtube-blocker { padding: 12px !important; }
+}
