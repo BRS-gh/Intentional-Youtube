@@ -2,7 +2,8 @@
 (() => {
   "use strict";
 
-  const WAIT_MS = 5 * 60 * 1000;
+  const DEFAULT_WAIT_MINUTES = 5;
+  const DEFAULT_SESSION_MINUTES = 15;
   const ROOT_ID = "intentional-youtube-blocker";
   const MEDIA_SELECTOR = "video, audio";
   const REFRESH_MESSAGE = "IY_REFRESH_STATE";
@@ -27,6 +28,32 @@
 
   const originalMuteStates = new WeakMap();
   const controlledMedia = new Set();
+
+  async function getSettings() {
+    const data = await browser.storage.local.get([
+      "waitMinutes",
+      "sessionMinutes"
+    ]);
+
+    const waitMinutes = Number(data.waitMinutes);
+    const sessionMinutes = Number(data.sessionMinutes);
+
+    return {
+      waitMinutes:
+        Number.isInteger(waitMinutes) &&
+        waitMinutes >= 1 &&
+        waitMinutes <= 60
+          ? waitMinutes
+          : DEFAULT_WAIT_MINUTES,
+
+      sessionMinutes:
+        Number.isInteger(sessionMinutes) &&
+        sessionMinutes >= 1 &&
+        sessionMinutes <= 120
+          ? sessionMinutes
+          : DEFAULT_SESSION_MINUTES
+    };
+  }
 
   async function getState() {
     const data = await browser.storage.local.get([
@@ -110,7 +137,6 @@
 
   function makeButton(label, action) {
     const button = document.createElement("button");
-
     button.className = "iy-button";
     button.type = "button";
     button.textContent = label;
@@ -150,12 +176,6 @@
   }
 
   function showBlock() {
-    const existing = document.getElementById(ROOT_ID);
-
-    if (existing && existing.dataset.mode === "blocked") {
-      return;
-    }
-
     const panel = createShell("blocked");
 
     const eyebrow = document.createElement("div");
@@ -208,7 +228,7 @@
     const actions = document.createElement("div");
     actions.className = "iy-actions";
 
-    const wait = makeButton("Wait 5 minutes to unlock", async () => {
+    const wait = makeButton("Wait before unlocking YouTube", async () => {
       wait.disabled = true;
 
       try {
@@ -223,8 +243,10 @@
           return;
         }
 
+        const settings = await getSettings();
+
         await browser.storage.local.set({
-          waitingUntil: now + WAIT_MS
+          waitingUntil: now + settings.waitMinutes * 60 * 1000
         });
 
         await render();
@@ -238,8 +260,7 @@
 
     const footer = document.createElement("p");
     footer.className = "iy-footnote";
-    footer.textContent =
-      "After the wait, YouTube will be available for 15 minutes.";
+    footer.textContent = "Your viewing session has a time limit.";
 
     panel.append(
       eyebrow,
@@ -252,19 +273,118 @@
       actions,
       footer
     );
+
+    addSettings(panel);
+  }
+
+  async function addSettings(panel) {
+    const section = document.createElement("section");
+    section.className = "iy-settings";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Settings";
+
+    const description = document.createElement("p");
+    description.className = "iy-settings-description";
+    description.textContent =
+      "Choose how long you pause and how long your viewing session lasts.";
+
+    function makeField(labelText, min, max) {
+      const wrapper = document.createElement("label");
+      wrapper.className = "iy-setting-field";
+
+      const label = document.createElement("span");
+      label.textContent = labelText;
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = String(min);
+      input.max = String(max);
+      input.step = "1";
+      input.required = true;
+      input.inputMode = "numeric";
+
+      wrapper.append(label, input);
+
+      return { wrapper, input };
+    }
+
+    const waitField = makeField("Waiting period (minutes)", 1, 60);
+    const sessionField = makeField("Viewing session (minutes)", 1, 120);
+
+    const save = makeButton("Save settings", async () => {
+      const waitMinutes = Number(waitField.input.value);
+      const sessionMinutes = Number(sessionField.input.value);
+
+      const validWait =
+        Number.isInteger(waitMinutes) &&
+        waitMinutes >= 1 &&
+        waitMinutes <= 60;
+
+      const validSession =
+        Number.isInteger(sessionMinutes) &&
+        sessionMinutes >= 1 &&
+        sessionMinutes <= 120;
+
+      if (!validWait || !validSession) {
+        status.textContent =
+          "Enter a whole number within each allowed range.";
+        status.dataset.state = "error";
+        return;
+      }
+
+      save.disabled = true;
+      status.textContent = "Saving…";
+      status.dataset.state = "";
+
+      try {
+        await browser.storage.local.set({
+          waitMinutes,
+          sessionMinutes
+        });
+
+        status.textContent =
+          "Settings saved. They'll apply to your next session.";
+        status.dataset.state = "success";
+      } catch (error) {
+        console.error("Intentional YouTube:", error);
+        status.textContent = "Could not save settings. Please try again.";
+        status.dataset.state = "error";
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    const status = document.createElement("p");
+    status.className = "iy-settings-status";
+    status.setAttribute("aria-live", "polite");
+
+    section.append(
+      heading,
+      description,
+      waitField.wrapper,
+      sessionField.wrapper,
+      save,
+      status
+    );
+
+    panel.appendChild(section);
+
+    try {
+      const settings = await getSettings();
+
+      if (!section.isConnected) return;
+
+      waitField.input.value = String(settings.waitMinutes);
+      sessionField.input.value = String(settings.sessionMinutes);
+    } catch (error) {
+      console.error("Intentional YouTube:", error);
+      status.textContent = "Could not load saved settings.";
+      status.dataset.state = "error";
+    }
   }
 
   function showWaiting(until) {
-    const existing = document.getElementById(ROOT_ID);
-
-    if (
-      existing &&
-      existing.dataset.mode === "waiting" &&
-      existing.dataset.waitingUntil === String(until)
-    ) {
-      return;
-    }
-
     const panel = createShell("waiting");
     const root = document.getElementById(ROOT_ID);
     root.dataset.waitingUntil = String(until);
@@ -274,7 +394,7 @@
     eyebrow.textContent = "INTENTIONAL VIEWING";
 
     const title = document.createElement("h1");
-    title.textContent = "Give yourself five minutes.";
+    title.textContent = "Give yourself a moment.";
 
     const description = document.createElement("p");
     description.className = "iy-intro";
@@ -315,7 +435,6 @@
         timer.textContent = "0:00";
         status.textContent =
           "Your viewing session is being prepared. Just a moment.";
-
         refreshAfterWait();
         return;
       }
@@ -379,7 +498,12 @@
   browser.storage.onChanged.addListener((changes, area) => {
     if (
       area === "local" &&
-      (changes.waitingUntil || changes.unlockedUntil)
+      (
+        changes.waitingUntil ||
+        changes.unlockedUntil ||
+        changes.waitMinutes ||
+        changes.sessionMinutes
+      )
     ) {
       render();
     }
