@@ -1,10 +1,37 @@
 
 "use strict";
 
-const SESSION_MS = 15 * 60 * 1000;
+const DEFAULT_WAIT_MINUTES = 5;
+const DEFAULT_SESSION_MINUTES = 15;
 const ALARM_NAME = "intentional-youtube-check";
 
 let updatePromise = null;
+
+async function getSettings() {
+  const data = await browser.storage.local.get([
+    "waitMinutes",
+    "sessionMinutes"
+  ]);
+
+  const waitMinutes = Number(data.waitMinutes);
+  const sessionMinutes = Number(data.sessionMinutes);
+
+  return {
+    waitMinutes:
+      Number.isInteger(waitMinutes) &&
+      waitMinutes >= 1 &&
+      waitMinutes <= 60
+        ? waitMinutes
+        : DEFAULT_WAIT_MINUTES,
+
+    sessionMinutes:
+      Number.isInteger(sessionMinutes) &&
+      sessionMinutes >= 1 &&
+      sessionMinutes <= 120
+        ? sessionMinutes
+        : DEFAULT_SESSION_MINUTES
+  };
+}
 
 function updateState() {
   if (updatePromise) return updatePromise;
@@ -32,10 +59,13 @@ function updateState() {
       await browser.storage.local.remove("unlockedUntil");
     }
 
-    // An expired waiting period starts a 15-minute session.
+    // An expired waiting period starts a session using saved settings.
     if (waitingUntil && waitingUntil <= now) {
+      const settings = await getSettings();
+
       await browser.storage.local.set({
-        unlockedUntil: now + SESSION_MS
+        unlockedUntil:
+          now + settings.sessionMinutes * 60 * 1000
       });
 
       await browser.storage.local.remove("waitingUntil");
@@ -87,3 +117,4 @@ browser.storage.onChanged.addListener((changes, area) => {
 
 startAlarm();
 updateState().catch(console.error);
+
